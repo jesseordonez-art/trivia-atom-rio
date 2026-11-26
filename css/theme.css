@@ -106,10 +106,11 @@ button, input, textarea { font: inherit; }
 .avatar-opt[aria-pressed="true"] .avatar { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--orange); }
 
 .avatar-svg { display: block; }
-.flags { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; max-height: 260px; overflow-y: auto; padding: 2px; }
-.flagbtn { appearance: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; border: 1px solid var(--glass-border); background: var(--glass); color: #fff; font-weight: 600; font-size: 13px; text-align: left; }
+.flags { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; max-height: 280px; overflow-y: auto; padding: 2px; }
+.flagbtn { appearance: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 8px 9px; border-radius: 14px; border: 1px solid var(--glass-border); background: var(--glass); color: #fff; font-weight: 600; font-size: 12.5px; line-height: 1.15; text-align: left; min-height: 44px; }
+.flagbtn svg { flex: none; }
 .flagbtn[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: #fff; }
-.flagbtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flagbtn span { overflow-wrap: anywhere; }
 
 /* ---------- sala ---------- */
 .roster { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
@@ -153,7 +154,7 @@ button, input, textarea { font: inherit; }
 .qhead { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 
 /* ---------- resultados ---------- */
-.bars { display: flex; align-items: flex-end; gap: 16px; height: 280px; padding-top: 30px; }
+.bars { display: flex; align-items: flex-end; gap: 16px; height: 230px; padding-top: 30px; }
 .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; justify-content: flex-end; }
 .bar-col .b { width: 100%; border-radius: 18px 18px 6px 6px; min-height: 8px; transition: height .9s var(--ease); position: relative; }
 .bar-col .c { font-size: 28px; font-weight: 800; }
@@ -168,7 +169,19 @@ button, input, textarea { font: inherit; }
 
 /* ---------- nube ---------- */
 .cloudbox { position: relative; width: 100%; height: 420px; }
-.cloudbox span { position: absolute; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; line-height: 1.1; animation: pop .5s var(--spring) both; }
+.cloudbox { overflow: hidden; }
+.cloudbox span { position: absolute; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; line-height: 1.1; text-shadow: 0 4px 24px rgb(0 0 0 / .45);
+  transition: left .7s var(--ease), top .7s var(--ease), font-size .7s var(--ease); }
+.cloudbox span.fly { animation: flyin 1.1s var(--ease) both; }
+@keyframes flyin { 0% { opacity: 0; transform: scale(.12); filter: blur(10px); } 65% { opacity: 1; transform: scale(1.35); filter: blur(0); } 100% { opacity: 1; transform: scale(1); } }
+.cloud-empty { padding-top: 150px; }
+.admin .cloudbox { height: min(52vh, 480px); }
+.rankstrip { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 18px; align-items: end; margin-top: 10px; }
+.rankstrip .ranklist.side { gap: 8px; }
+.rankstrip .rankrow { padding: 8px 12px; font-size: 15px; }
+.outro .title { font-size: clamp(44px, 7vw, 96px); max-width: 1000px; margin: 0 auto; }
+.outro { margin-top: 8vh; }
+@media (max-width: 760px) { .rankstrip { grid-template-columns: 1fr; } }
 
 /* ---------- podio ---------- */
 .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 14px; max-width: 760px; margin: 0 auto; }

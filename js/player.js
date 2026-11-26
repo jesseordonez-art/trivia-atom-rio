@@ -1,12 +1,12 @@
 // Pantalla del jugador.
 import {
   mountScene, mountLogo, avatarHTML, esc, fmt, timerHTML, updateTimer, optionsHTML, podiumHTML, confetti,
-} from './ui.js?v=mwy57yg6';
-import { COUNTRIES, FACES, avatarSVG, flagSVG } from './avatars.js?v=mwy57yg6';
-import * as api from './game-api.js?v=mwy57yg6';
-import { resolvePlayerView } from './logic/playerView.js?v=mwy57yg6';
-import { remainingMs } from './logic/clock.js?v=mwy57yg6';
-import { OPTION_LETTERS } from './logic/questions.js?v=mwy57yg6';
+} from './ui.js?v=mwy5nzik';
+import { COUNTRIES, FACES, avatarSVG, flagSVG } from './avatars.js?v=mwy5nzik';
+import * as api from './game-api.js?v=mwy5nzik';
+import { resolvePlayerView } from './logic/playerView.js?v=mwy5nzik';
+import { remainingMs } from './logic/clock.js?v=mwy5nzik';
+import { OPTION_LETTERS } from './logic/questions.js?v=mwy5nzik';
 
 const scene = mountScene();
 mountLogo(document.querySelector('.brand'));
@@ -56,7 +56,7 @@ function onChange() {
     view, g?.phase, g?.qIndex,
     view === 'lobby' ? JSON.stringify(g?.roster || []) + g?.phase : '',
     view === 'result' ? JSON.stringify(S.me?.lastResult) + S.me?.rank + S.me?.score + JSON.stringify(g?.results?.correctIndex) : '',
-    view === 'podium' || view === 'final' ? JSON.stringify(g?.leaderboard) + S.me?.rank : '',
+    view === 'podium' || view === 'final' || view === 'outro' ? JSON.stringify(g?.leaderboard) + S.me?.rank : '',
     view === 'ready' ? S.me?.score : '',
   ].join('|');
   if (key === S.key) return;
@@ -104,7 +104,7 @@ function render(view) {
         <div class="verdict">🚀</div>
         <h2 class="h2">¡Respuesta enviada!</h2>
         ${S.myAnswer && S.myAnswer.choice !== undefined && g.question?.options ? `<p class="sub">Elegiste <b>${OPTION_LETTERS[S.myAnswer.choice]} · ${esc(g.question.options[S.myAnswer.choice])}</b></p>` : ''}
-        ${S.myAnswer && S.myAnswer.text ? `<p class="sub">Escribiste <b>${esc(S.myAnswer.text)}</b></p>` : ''}
+        ${S.myAnswer && S.myAnswer.text ? `<p class="sub">Escribiste <b>${esc(S.myAnswer.text)}</b>. ¡Mírala en la pantalla compartida! 👀</p>` : ''}
         <p class="sub">Espera a que se acabe el tiempo…</p>
       </div>`,
     tooLate: () => `<div class="center stack"><div class="verdict">⏱️</div><h2 class="h2">Se acabó el tiempo</h2><p class="sub">Ya casi salen los resultados.</p></div>`,
@@ -122,6 +122,13 @@ function render(view) {
         <p class="eyebrow">¡Podio final!</p>
         ${podiumHTML(g.leaderboard || [], { small: true })}
         <div class="card"><h2 class="h2">Terminaste ${S.me.rank || '–'}º</h2><p class="sub" style="margin-top:4px">${fmt(S.me.score)} puntos · ¡Gracias por jugar! Nos vemos en Río 🌴</p></div>
+      </div>`,
+    outro: () => `
+      <div class="center stack">
+        ${meHeader()}
+        <p class="eyebrow" style="margin-top:18px">Trivia Atom Sales · Rumbo a Río 🌴</p>
+        <h1 class="title" style="font-size:clamp(38px,10vw,58px)">¿Cuánto conoces a tus <em>compañeros</em>?</h1>
+        <p class="sub">Ahora nos vamos a salas pequeñas de Meet para conocernos mejor. 👋</p>
       </div>`,
   };
   app.innerHTML = (R[view] || R.lobby)();
@@ -190,7 +197,7 @@ function renderResult() {
     ${lr.correct ? `<div class="points grad">+${fmt(lr.points)}</div>` : ''}
     ${extra ? `<p class="sub" style="margin-top:0">${extra}</p>` : ''}
     ${answer}
-    <div class="card"><p class="sub" style="margin:0">Vas</p><h2 class="h2">${S.me.rank || '–'}º de ${g.playerCount || '–'}</h2><p class="sub" style="margin-top:4px">${fmt(S.me.score)} puntos</p></div>
+    ${(S.me.score || 0) > 0 ? `<div class="card"><p class="sub" style="margin:0">Vas</p><h2 class="h2">${S.me.rank || '–'}º de ${g.playerCount || '–'}</h2><p class="sub" style="margin-top:4px">${fmt(S.me.score)} puntos</p></div>` : `<p class="sub">Aún no sumas puntos: ¡la próxima es tuya!</p>`}
   </div>`;
 }
 

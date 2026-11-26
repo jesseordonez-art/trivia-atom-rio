@@ -1,13 +1,13 @@
 // Panel del administrador: se comparte en pantalla durante el Meet.
 import {
   mountScene, mountLogo, avatarHTML, esc, fmt, timerHTML, updateTimer, optionsHTML, barsHTML, animateBars,
-  renderCloud, podiumHTML, rankListHTML, confetti, toast,
-} from './ui.js?v=mwy57yg6';
-import * as api from './game-api.js?v=mwy57yg6';
-import { validateQuestions, OPTION_LETTERS } from './logic/questions.js?v=mwy57yg6';
-import { remainingMs } from './logic/clock.js?v=mwy57yg6';
-import { aggregateWords } from './logic/wordcloud.js?v=mwy57yg6';
-import { rankPlayers } from './logic/scoring.js?v=mwy57yg6';
+  createCloudRenderer, podiumHTML, rankListHTML, rankingStripHTML, confetti, toast,
+} from './ui.js?v=mwy5nzik';
+import * as api from './game-api.js?v=mwy5nzik';
+import { validateQuestions, OPTION_LETTERS } from './logic/questions.js?v=mwy5nzik';
+import { remainingMs } from './logic/clock.js?v=mwy5nzik';
+import { aggregateWords } from './logic/wordcloud.js?v=mwy5nzik';
+import { rankPlayers } from './logic/scoring.js?v=mwy5nzik';
 
 const scene = mountScene();
 scene.dim(true);
@@ -102,7 +102,7 @@ function renderToolbar() {
   });
 }
 
-const PHASE_LABEL = { setup: 'Preparando', lobby: 'Sala abierta', ready: 'Lista para lanzar', question: 'Pregunta en curso', closing: 'Calculando', results: 'Resultados', podium: 'Podio', final: 'Final' };
+const PHASE_LABEL = { setup: 'Preparando', lobby: 'Sala abierta', ready: 'Lista para lanzar', question: 'Pregunta en curso', closing: 'Calculando', results: 'Resultados', podium: 'Podio', final: 'Final', outro: 'Cierre' };
 
 // ---------- ciclo ----------
 function onChange() {
@@ -218,7 +218,7 @@ function render(view) {
         <h2 class="qtext">${esc(q.text)}</h2>
         <div class="center">${banner}</div>
         ${q.type === 'cloud' ? '<div class="cloudbox card" id="cloud"></div>' : barsHTML(q.options, r.counts || [], ci)}
-        <div class="row" style="justify-content:center;gap:10px;margin-top:6px">${(g.leaderboard || []).slice(0, 5).map((p) => `<span class="chip">${p.rank}º ${avatarHTML(p.avatar, 26)}<span class="n">${esc(p.name)}</span> · ${fmt(p.score)}</span>`).join('')}</div>
+        ${rankingStripHTML(g.leaderboard)}
       </div>`;
     },
     podium: () => `
@@ -231,11 +231,19 @@ function render(view) {
       const all = rankPlayers(S.players.map((p) => ({ ...p, score: p.score || 0 })));
       return `
       <div class="stack center">
-        <div class="row" style="justify-content:space-between;width:100%"><h1 class="h2">¡Podio <span class="grad">final</span>! 🏆</h1><button class="btn ghost" id="again">Nueva partida</button></div>
+        <div class="row" style="justify-content:space-between;width:100%"><h1 class="h2">¡Podio <span class="grad">final</span>! 🏆</h1><div class="row"><button class="btn ghost" id="again">Nueva partida</button><button class="btn orange" id="next">Mostrar cierre →</button></div></div>
         ${podiumHTML(g.leaderboard || [])}
         ${rankListHTML(all, { from: 3 })}
       </div>`;
     },
+    outro: () => `
+      <div class="stack center outro">
+        <p class="eyebrow">Trivia Atom Sales · Rumbo a Río 🌴</p>
+        <h1 class="title">¿Cuánto conoces a tus <em>compañeros</em>?</h1>
+        <p class="sub" style="font-size:22px">Ahora nos vamos a salas pequeñas para conocernos mejor. 👋</p>
+        <div class="spacer"></div>
+        <div class="row" style="justify-content:center"><button class="btn ghost small" id="back">← Volver al podio</button><button class="btn ghost small" id="again">Nueva partida</button></div>
+      </div>`,
   };
   app.innerHTML = (V[view] || V.setup)();
   bind(view);
@@ -287,6 +295,7 @@ function bind(view) {
   }
   on('closebtn', () => closeNow());
   on('next', () => guard(() => api.runTransition('next', S.questions)));
+  on('back', () => guard(() => api.runTransition('back', S.questions)));
   on('again', () => guard(async () => {
     if (!confirm('¿Empezar una nueva partida? Se borran jugadores y puntos.')) return;
     await api.resetGame(S.questions);
@@ -294,13 +303,15 @@ function bind(view) {
   }));
   if (view === 'results') {
     animateBars(app);
-    if (g.question.type === 'cloud') renderCloud(document.getElementById('cloud'), g.results?.cloud || []);
+    if (g.question.type === 'cloud') cloudFor(g.qIndex)(document.getElementById('cloud'), g.results?.cloud || []);
   }
   if (view === 'final' && !S.confettiDone) { S.confettiDone = true; confetti(6000); }
 }
 
 // actualizaciones pequeñas sin redibujar toda la pantalla
 let lastCloudKey = '';
+const cloudRenderers = new Map();
+function cloudFor(q) { if (!cloudRenderers.has(q)) cloudRenderers.set(q, createCloudRenderer()); return cloudRenderers.get(q); }
 function patch() {
   const pc = document.getElementById('pcount');
   if (pc) pc.textContent = String(S.players.length);
@@ -328,9 +339,11 @@ function patch() {
   }
   const cloud = document.getElementById('cloud');
   if (cloud && S.game?.phase === 'question') {
-    const words = aggregateWords(S.answers.map((a) => a.text || ''));
+    const ms = (t) => (t && t.toMillis ? t.toMillis() : Number.MAX_SAFE_INTEGER);
+    const byTime = [...S.answers].sort((a, b) => ms(a.at) - ms(b.at));
+    const words = aggregateWords(byTime.map((a) => a.text || ''), { order: 'arrival' });
     const key = JSON.stringify(words);
-    if (key !== lastCloudKey) { lastCloudKey = key; renderCloud(cloud, words); }
+    if (key !== lastCloudKey) { lastCloudKey = key; cloudFor(S.game.qIndex)(cloud, words); }
   }
 }
 

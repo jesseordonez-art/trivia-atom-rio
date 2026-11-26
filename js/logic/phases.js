@@ -1,6 +1,6 @@
 // Máquina de fases de la partida. Devuelve el cambio a aplicar o null si la acción no corresponde.
 // Fases: setup → lobby → ready → question → closing → results → (podium) → ready … → final
-import { publicQuestion } from './questions.js?v=mwy57yg6';
+import { publicQuestion } from './questions.js?v=mwy5nzik';
 
 export function transition(game, action, questions, opts = {}) {
   const phase = game?.phase ?? 'setup';
@@ -31,6 +31,10 @@ export function transition(game, action, questions, opts = {}) {
         return ready(qIndex + 1);
       }
       if (phase === 'podium') return qIndex >= last ? { phase: 'final' } : ready(qIndex + 1);
+      if (phase === 'final') return { phase: 'outro' };
+      return null;
+    case 'back':
+      if (phase === 'outro') return { phase: 'final' };
       return null;
     case 'reset':
       return { phase: 'setup', qIndex: -1, question: null, results: null, leaderboard: [], playerCount: 0, roster: [] };

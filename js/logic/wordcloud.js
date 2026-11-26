@@ -9,7 +9,8 @@ export function wordKey(s) {
     .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 }
 
-export function aggregateWords(texts) {
+// order: 'count' (más repetidas primero) o 'arrival' (en el orden en que llegaron).
+export function aggregateWords(texts, { order: sortBy = 'count' } = {}) {
   const groups = new Map();
   texts.forEach((raw, order) => {
     const key = wordKey(raw);
@@ -27,19 +28,24 @@ export function aggregateWords(texts) {
     for (const [text, f] of g.forms) {
       if (!best || f.n > best.n || (f.n === best.n && f.first < best.first)) best = { text, ...f };
     }
-    return { text: best.text, count: g.count };
+    return { key: wordKeyOf(best.text), text: best.text, count: g.count, first: g.first };
   });
-  out.sort((a, b) => b.count - a.count || a.text.localeCompare(b.text));
+  if (sortBy === 'arrival') out.sort((a, b) => a.first - b.first);
+  else out.sort((a, b) => b.count - a.count || a.text.localeCompare(b.text));
+  out.forEach((w) => { delete w.first; });
   return out;
 }
 
-export function layoutCloud(words, { width, height, minFont, maxFont, measure }) {
+const wordKeyOf = (t) => wordKey(t);
+
+// keepOrder: true coloca las palabras en el orden recibido (así las que ya estaban no se mueven).
+export function layoutCloud(words, { width, height, minFont, maxFont, measure, keepOrder = false }) {
   const maxCount = Math.max(1, ...words.map((w) => w.count));
   const placed = [];
   const pad = 6;
   const cx = width / 2;
   const cy = height / 2;
-  const sorted = [...words].sort((a, b) => b.count - a.count);
+  const sorted = keepOrder ? [...words] : [...words].sort((a, b) => b.count - a.count);
   for (const w of sorted) {
     const t = maxCount === 1 ? 0 : (w.count - 1) / (maxCount - 1);
     const fontSize = Math.round(minFont + (maxFont - minFont) * t);
@@ -55,7 +61,7 @@ export function layoutCloud(words, { width, height, minFont, maxFont, measure })
       const hit = placed.some((p) => x < p.x + p.w + pad && x + ww + pad > p.x && y < p.y + p.h + pad && y + hh + pad > p.y);
       if (!hit) { spot = { x, y }; break; }
     }
-    if (spot) placed.push({ text: w.text, count: w.count, fontSize, x: spot.x, y: spot.y, w: ww, h: hh });
+    if (spot) placed.push({ key: w.key ?? wordKey(w.text), text: w.text, count: w.count, fontSize, x: spot.x, y: spot.y, w: ww, h: hh });
   }
   return placed;
 }

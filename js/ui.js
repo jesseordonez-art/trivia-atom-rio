@@ -1,7 +1,7 @@
 // Piezas visuales compartidas: escena de Río, logo, avatares, temporizador, barras, nube, podio, confeti.
-import { layoutCloud } from './logic/wordcloud.js?v=mwy57yg6';
-import { OPTION_LETTERS } from './logic/questions.js?v=mwy57yg6';
-import { avatarSVG } from './avatars.js?v=mwy57yg6';
+import { layoutCloud, wordKey } from './logic/wordcloud.js?v=mwy5nzik';
+import { OPTION_LETTERS } from './logic/questions.js?v=mwy5nzik';
+import { avatarSVG } from './avatars.js?v=mwy5nzik';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const $ = (sel, root = document) => root.querySelector(sel);
@@ -151,13 +151,55 @@ function measure(text, size) {
   measureCtx.font = `800 ${size}px Inter, system-ui, sans-serif`;
   return measureCtx.measureText(text).width + 4;
 }
-export function renderCloud(box, words) {
-  const width = box.clientWidth || 800;
-  const height = box.clientHeight || 400;
-  const placed = layoutCloud(words, { width, height, minFont: width < 500 ? 16 : 22, maxFont: width < 500 ? 46 : 88, measure });
-  box.innerHTML = placed.map((w, i) => `<span style="left:${w.x}px;top:${w.y}px;font-size:${w.fontSize}px;color:${CLOUD_COLORS[i % CLOUD_COLORS.length]};animation-delay:${Math.min(i * 30, 600)}ms">${esc(w.text)}</span>`).join('')
-    || '<div class="sub center" style="padding-top:150px">Esperando palabras…</div>';
+// Nube en vivo: cada palabra nueva llega "acercándose" a la pantalla y después queda quieta.
+// Un renderer por pregunta recuerda qué palabras ya se mostraron y en qué orden.
+function colorFor(key) {
+  let h = 0;
+  for (const ch of key) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return CLOUD_COLORS[h % CLOUD_COLORS.length];
 }
+export function createCloudRenderer() {
+  const order = new Map(); // key -> posición de llegada
+  return function render(box, words) {
+    if (!box) return;
+    words.forEach((w) => { const k = w.key ?? wordKey(w.text); if (!order.has(k)) order.set(k, order.size); });
+    const list = words.map((w) => ({ ...w, key: w.key ?? wordKey(w.text) })).sort((x, y) => order.get(x.key) - order.get(y.key));
+    const width = box.clientWidth || 800;
+    const height = box.clientHeight || 400;
+    let minFont = width < 500 ? 16 : 24;
+    let maxFont = width < 500 ? 44 : 84;
+    if (list.length > 18) { minFont *= 0.9; maxFont *= 0.8; }
+    if (list.length > 32) { minFont *= 0.85; maxFont *= 0.8; }
+    let placed = [];
+    for (let k = 0; k < 6; k++) {
+      placed = layoutCloud(list, { width, height, minFont, maxFont, measure, keepOrder: true });
+      if (placed.length >= list.length) break;
+      minFont *= 0.86; maxFont *= 0.86;
+    }
+    const empty = box.querySelector(".cloud-empty");
+    if (empty && placed.length) empty.remove();
+    if (!placed.length && !empty) box.innerHTML = "<div class=\"cloud-empty sub center\">Esperando palabras…</div>";
+    const existing = new Map([...box.querySelectorAll("span[data-k]")].map((el) => [el.dataset.k, el]));
+    for (const w of placed) {
+      let el = existing.get(w.key);
+      if (el) existing.delete(w.key);
+      else {
+        el = document.createElement("span");
+        el.dataset.k = w.key;
+        el.style.color = colorFor(w.key);
+        if (box.dataset.ready === "1") el.className = "fly";
+        box.appendChild(el);
+      }
+      el.textContent = w.text;
+      el.style.left = w.x + "px";
+      el.style.top = w.y + "px";
+      el.style.fontSize = w.fontSize + "px";
+    }
+    existing.forEach((el) => el.remove());
+    box.dataset.ready = "1";
+  };
+}
+export function renderCloud(box, words) { createCloudRenderer()(box, words); }
 
 // ---------- podio ----------
 export function podiumHTML(leaderboard, { small = false } = {}) {
@@ -172,6 +214,18 @@ export function podiumHTML(leaderboard, { small = false } = {}) {
 export function rankListHTML(list, { from = 3, meUid = null } = {}) {
   return `<div class="ranklist">${list.slice(from).map((p) => `
     <div class="rankrow ${p.uid === meUid ? 'me' : ''}"><span class="pos">${p.rank}º</span>${avatarHTML(p.avatar, 32)}<span class="nm">${esc(p.name)}</span><span>${fmt(p.score)}</span></div>`).join('')}</div>`;
+}
+
+// Ranking en resultados: podio 1-2-3 al centro y del 4º al 8º a los lados.
+export function rankingStripHTML(leaderboard) {
+  const lb = (leaderboard || []).filter((p) => p.score > 0);
+  if (!lb.length) return "";
+  const row = (p) => `<div class="rankrow"><span class="pos">${p.rank}º</span>${avatarHTML(p.avatar, 30)}<span class="nm">${esc(p.name)}</span><span>${fmt(p.score)}</span></div>`;
+  return `<div class="rankstrip">
+    <div class="ranklist side">${lb.slice(3, 6).map(row).join("")}</div>
+    ${podiumHTML(lb, { small: true })}
+    <div class="ranklist side">${lb.slice(6, 8).map(row).join("")}</div>
+  </div>`;
 }
 
 // ---------- confeti ----------
