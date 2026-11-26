@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trivia · Atom goes to Rio</title>
+<meta name="theme-color" content="#060917">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="icon" href="img/logo-atom.png">
+</head>
+<body>
+<div class="shell">
+  <header class="topbar"><a class="brand" href="./"></a><span class="pill">🏝️ Sales · Trivia</span></header>
+  <main class="main">
+    <div class="col">
+      <p class="eyebrow">ATOM FEST 2026 · Team building</p>
+      <h1 class="title">Atom goes<br>to <em>Rio</em></h1>
+      <p class="sub">¿Quién conoce mejor al equipo de ventas? Responde rápido: más rapidez, más puntos.</p>
+      <div class="spacer"></div>
+      <div class="stack">
+        <a class="btn big block" href="jugar.html">🎮 Soy jugador</a>
+        <a class="btn ghost block" href="admin.html">🔐 Soy administrador</a>
+      </div>
+    </div>
+  </main>
+</div>
+<script type="module">
+  import { mountScene, mountLogo } from './js/ui.js';
+  mountScene();
+  mountLogo(document.querySelector('.brand'));
+</script>
+</body>
+</html>
