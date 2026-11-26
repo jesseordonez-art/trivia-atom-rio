@@ -1,7 +1,7 @@
 // Piezas visuales compartidas: escena de Río, logo, avatares, temporizador, barras, nube, podio, confeti.
-import { layoutCloud } from './logic/wordcloud.js';
-import { OPTION_LETTERS } from './logic/questions.js';
-import { avatarSVG } from './avatars.js';
+import { layoutCloud } from './logic/wordcloud.js?v=mwy57yg6';
+import { OPTION_LETTERS } from './logic/questions.js?v=mwy57yg6';
+import { avatarSVG } from './avatars.js?v=mwy57yg6';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const $ = (sel, root = document) => root.querySelector(sel);

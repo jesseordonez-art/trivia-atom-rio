@@ -1,12 +1,12 @@
 // Pantalla del jugador.
 import {
   mountScene, mountLogo, avatarHTML, esc, fmt, timerHTML, updateTimer, optionsHTML, podiumHTML, confetti,
-} from './ui.js';
-import { COUNTRIES, FACES, avatarSVG, flagSVG } from './avatars.js';
-import * as api from './game-api.js';
-import { resolvePlayerView } from './logic/playerView.js';
-import { remainingMs } from './logic/clock.js';
-import { OPTION_LETTERS } from './logic/questions.js';
+} from './ui.js?v=mwy57yg6';
+import { COUNTRIES, FACES, avatarSVG, flagSVG } from './avatars.js?v=mwy57yg6';
+import * as api from './game-api.js?v=mwy57yg6';
+import { resolvePlayerView } from './logic/playerView.js?v=mwy57yg6';
+import { remainingMs } from './logic/clock.js?v=mwy57yg6';
+import { OPTION_LETTERS } from './logic/questions.js?v=mwy57yg6';
 
 const scene = mountScene();
 mountLogo(document.querySelector('.brand'));

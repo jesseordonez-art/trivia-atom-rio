@@ -1,5 +1,5 @@
 // Decide qué pantalla ve el jugador según el estado de la partida y el suyo.
-import { remainingMs } from './clock.js';
+import { remainingMs } from './clock.js?v=mwy57yg6';
 
 export function resolvePlayerView({ game, me, wasJoined, myAnswer, nowMs, offsetMs }) {
   if (!me) return wasJoined ? 'kicked' : 'join';

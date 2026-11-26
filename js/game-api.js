@@ -3,11 +3,11 @@ import {
   auth, db, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut,
   doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot,
   query, where, serverTimestamp, runTransaction, writeBatch,
-} from './firebase.js';
-import { transition } from './logic/phases.js';
-import { validateName } from './logic/names.js';
-import { estimateOffsetMs } from './logic/clock.js';
-import { computeQuestionResults, applyResults, rankPlayers } from './logic/scoring.js';
+} from './firebase.js?v=mwy57yg6';
+import { transition } from './logic/phases.js?v=mwy57yg6';
+import { validateName } from './logic/names.js?v=mwy57yg6';
+import { estimateOffsetMs } from './logic/clock.js?v=mwy57yg6';
+import { computeQuestionResults, applyResults, rankPlayers } from './logic/scoring.js?v=mwy57yg6';
 
 export const GAME_ID = 'rio2026';
 const gameRef = doc(db, 'games', GAME_ID);
