@@ -2,12 +2,12 @@
 import {
   mountScene, mountLogo, avatarHTML, esc, fmt, timerHTML, updateTimer, optionsHTML, barsHTML, animateBars,
   createCloudRenderer, podiumHTML, rankListHTML, rankingStripHTML, confetti, toast,
-} from './ui.js?v=mwy5wlpp';
-import * as api from './game-api.js?v=mwy5wlpp';
-import { validateQuestions, OPTION_LETTERS } from './logic/questions.js?v=mwy5wlpp';
-import { remainingMs } from './logic/clock.js?v=mwy5wlpp';
-import { aggregateWords } from './logic/wordcloud.js?v=mwy5wlpp';
-import { rankPlayers } from './logic/scoring.js?v=mwy5wlpp';
+} from './ui.js?v=mwy62cx3';
+import * as api from './game-api.js?v=mwy62cx3';
+import { validateQuestions, OPTION_LETTERS } from './logic/questions.js?v=mwy62cx3';
+import { remainingMs } from './logic/clock.js?v=mwy62cx3';
+import { aggregateWords } from './logic/wordcloud.js?v=mwy62cx3';
+import { rankPlayers } from './logic/scoring.js?v=mwy62cx3';
 
 const scene = mountScene();
 scene.dim(true);
@@ -130,7 +130,10 @@ function tick() {
   if (!g || g.phase !== 'question') return;
   const left = remainingMs({ startedAtMs: g.startedAtMs, durationSec: g.durationSec, nowMs: Date.now(), offsetMs: S.offsetMs });
   updateTimer(app, left, g.durationSec * 1000);
-  if (left <= 0 && !S.busy && g.startedAtMs) closeNow();
+  // Margen de 1 s después de llegar a 0 para que entren las respuestas que ya venían en camino
+  // (las reglas aceptan hasta 2 s; los celulares ya bloquean los botones en 0).
+  const overMs = Date.now() + S.offsetMs - (g.startedAtMs + g.durationSec * 1000);
+  if (g.startedAtMs && overMs >= 1000 && !S.busy) closeNow();
 }
 
 async function guard(fn) {
