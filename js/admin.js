@@ -2,12 +2,12 @@
 import {
   mountScene, mountLogo, avatarHTML, esc, fmt, timerHTML, updateTimer, optionsHTML, barsHTML, animateBars,
   createCloudRenderer, podiumHTML, rankListHTML, rankingStripHTML, confetti, toast,
-} from './ui.js?v=mwy5nzik';
-import * as api from './game-api.js?v=mwy5nzik';
-import { validateQuestions, OPTION_LETTERS } from './logic/questions.js?v=mwy5nzik';
-import { remainingMs } from './logic/clock.js?v=mwy5nzik';
-import { aggregateWords } from './logic/wordcloud.js?v=mwy5nzik';
-import { rankPlayers } from './logic/scoring.js?v=mwy5nzik';
+} from './ui.js?v=mwy5smhz';
+import * as api from './game-api.js?v=mwy5smhz';
+import { validateQuestions, OPTION_LETTERS } from './logic/questions.js?v=mwy5smhz';
+import { remainingMs } from './logic/clock.js?v=mwy5smhz';
+import { aggregateWords } from './logic/wordcloud.js?v=mwy5smhz';
+import { rankPlayers } from './logic/scoring.js?v=mwy5smhz';
 
 const scene = mountScene();
 scene.dim(true);

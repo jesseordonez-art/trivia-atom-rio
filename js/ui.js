@@ -1,7 +1,7 @@
 // Piezas visuales compartidas: escena de Río, logo, avatares, temporizador, barras, nube, podio, confeti.
-import { layoutCloud, wordKey } from './logic/wordcloud.js?v=mwy5nzik';
-import { OPTION_LETTERS } from './logic/questions.js?v=mwy5nzik';
-import { avatarSVG } from './avatars.js?v=mwy5nzik';
+import { layoutCloud, wordKey } from './logic/wordcloud.js?v=mwy5smhz';
+import { OPTION_LETTERS } from './logic/questions.js?v=mwy5smhz';
+import { avatarSVG } from './avatars.js?v=mwy5smhz';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const $ = (sel, root = document) => root.querySelector(sel);
@@ -160,6 +160,7 @@ function colorFor(key) {
 }
 export function createCloudRenderer() {
   const order = new Map(); // key -> posición de llegada
+  const prev = new Map(); // key -> {cx, cy, fontSize} de la última vez
   return function render(box, words) {
     if (!box) return;
     words.forEach((w) => { const k = w.key ?? wordKey(w.text); if (!order.has(k)) order.set(k, order.size); });
@@ -172,7 +173,7 @@ export function createCloudRenderer() {
     if (list.length > 32) { minFont *= 0.85; maxFont *= 0.8; }
     let placed = [];
     for (let k = 0; k < 6; k++) {
-      placed = layoutCloud(list, { width, height, minFont, maxFont, measure, keepOrder: true });
+      placed = layoutCloud(list, { width, height, minFont, maxFont, measure, keepOrder: true, prev, steps: 6 });
       if (placed.length >= list.length) break;
       minFont *= 0.86; maxFont *= 0.86;
     }
@@ -196,6 +197,8 @@ export function createCloudRenderer() {
       el.style.fontSize = w.fontSize + "px";
     }
     existing.forEach((el) => el.remove());
+    prev.clear();
+    placed.forEach((w) => prev.set(w.key, { cx: w.cx, cy: w.cy, fontSize: w.fontSize }));
     box.dataset.ready = "1";
   };
 }

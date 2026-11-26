@@ -38,30 +38,40 @@ export function aggregateWords(texts, { order: sortBy = 'count' } = {}) {
 
 const wordKeyOf = (t) => wordKey(t);
 
-// keepOrder: true coloca las palabras en el orden recibido (así las que ya estaban no se mueven).
-export function layoutCloud(words, { width, height, minFont, maxFont, measure, keepOrder = false }) {
+// keepOrder: coloca las palabras en el orden recibido.
+// prev: Map(key -> {cx, cy}) con los centros anteriores; si la palabra sigue cabiendo ahí, no se mueve.
+// steps: tamaño absoluto (cada repetición suma un escalón hasta maxFont), así una palabra solo crece cuando ella se repite.
+export function layoutCloud(words, { width, height, minFont, maxFont, measure, keepOrder = false, prev = null, steps = null }) {
   const maxCount = Math.max(1, ...words.map((w) => w.count));
   const placed = [];
   const pad = 6;
   const cx = width / 2;
   const cy = height / 2;
   const sorted = keepOrder ? [...words] : [...words].sort((a, b) => b.count - a.count);
-  for (const w of sorted) {
-    const t = maxCount === 1 ? 0 : (w.count - 1) / (maxCount - 1);
-    const fontSize = Math.round(minFont + (maxFont - minFont) * t);
+  const fits = (x, y, ww, hh) => x >= 0 && y >= 0 && x + ww <= width && y + hh <= height
+    && !placed.some((p) => x < p.x + p.w + pad && x + ww + pad > p.x && y < p.y + p.h + pad && y + hh + pad > p.y);
+  const sized = sorted.map((w) => {
+    const key = w.key ?? wordKey(w.text);
+    const t = steps ? Math.min(1, (w.count - 1) / steps) : (maxCount === 1 ? 0 : (w.count - 1) / (maxCount - 1));
+    return { w, key, fontSize: Math.round(minFont + (maxFont - minFont) * t) };
+  });
+  // Primero las que no cambiaron de tamaño (se quedan quietas), luego las que crecieron y al final las nuevas.
+  const rank = (it) => { const p = prev && prev.get(it.key); return !p ? 2 : p.fontSize === it.fontSize ? 0 : 1; };
+  const queue = prev ? [...sized].sort((a, b) => rank(a) - rank(b)) : sized;
+  for (const { w, key, fontSize } of queue) {
     const ww = measure(w.text, fontSize);
     const hh = fontSize * 1.1;
     if (ww > width || hh > height) continue;
     let spot = null;
-    for (let i = 0, theta = 0; i < 2000; i++, theta += 0.15) {
+    const p = prev && prev.get(key);
+    if (p && fits(p.cx - ww / 2, p.cy - hh / 2, ww, hh)) spot = { x: p.cx - ww / 2, y: p.cy - hh / 2 };
+    for (let i = 0, theta = 0; !spot && i < 2000; i++, theta += 0.15) {
       const r = 6 * theta;
       const x = cx + r * Math.cos(theta) * 1.6 - ww / 2;
       const y = cy + r * Math.sin(theta) - hh / 2;
-      if (x < 0 || y < 0 || x + ww > width || y + hh > height) continue;
-      const hit = placed.some((p) => x < p.x + p.w + pad && x + ww + pad > p.x && y < p.y + p.h + pad && y + hh + pad > p.y);
-      if (!hit) { spot = { x, y }; break; }
+      if (fits(x, y, ww, hh)) spot = { x, y };
     }
-    if (spot) placed.push({ key: w.key ?? wordKey(w.text), text: w.text, count: w.count, fontSize, x: spot.x, y: spot.y, w: ww, h: hh });
+    if (spot) placed.push({ key, text: w.text, count: w.count, fontSize, x: spot.x, y: spot.y, w: ww, h: hh, cx: spot.x + ww / 2, cy: spot.y + hh / 2 });
   }
   return placed;
 }
