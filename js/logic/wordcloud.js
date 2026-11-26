@@ -65,10 +65,12 @@ export function layoutCloud(words, { width, height, minFont, maxFont, measure, k
     let spot = null;
     const p = prev && prev.get(key);
     if (p && fits(p.cx - ww / 2, p.cy - hh / 2, ww, hh)) spot = { x: p.cx - ww / 2, y: p.cy - hh / 2 };
-    for (let i = 0, theta = 0; !spot && i < 2000; i++, theta += 0.15) {
+    const ox = p ? p.cx : cx; // si ya tenía lugar, busca cerca de ahí
+    const oy = p ? p.cy : cy;
+    for (let i = 0, theta = 0; !spot && i < 2500; i++, theta += 0.15) {
       const r = 6 * theta;
-      const x = cx + r * Math.cos(theta) * 1.6 - ww / 2;
-      const y = cy + r * Math.sin(theta) - hh / 2;
+      const x = ox + r * Math.cos(theta) * 1.6 - ww / 2;
+      const y = oy + r * Math.sin(theta) - hh / 2;
       if (fits(x, y, ww, hh)) spot = { x, y };
     }
     if (spot) placed.push({ key, text: w.text, count: w.count, fontSize, x: spot.x, y: spot.y, w: ww, h: hh, cx: spot.x + ww / 2, cy: spot.y + hh / 2 });

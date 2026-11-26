@@ -1,6 +1,6 @@
 // Máquina de fases de la partida. Devuelve el cambio a aplicar o null si la acción no corresponde.
 // Fases: setup → lobby → ready → question → closing → results → (podium) → ready … → final
-import { publicQuestion } from './questions.js?v=mwy5smhz';
+import { publicQuestion } from './questions.js?v=mwy5wlpp';
 
 export function transition(game, action, questions, opts = {}) {
   const phase = game?.phase ?? 'setup';

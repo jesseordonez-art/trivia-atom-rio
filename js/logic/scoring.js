@@ -1,5 +1,5 @@
 // Puntos, resultados por pregunta y ranking.
-import { aggregateWords } from './wordcloud.js?v=mwy5smhz';
+import { aggregateWords } from './wordcloud.js?v=mwy5wlpp';
 
 export function pointsFor({ correct, elapsedMs, durationMs }) {
   if (!correct) return 0;
