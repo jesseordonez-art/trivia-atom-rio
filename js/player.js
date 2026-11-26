@@ -133,7 +133,7 @@ function renderJoin() {
   const preview = f.country ? `${f.country}-${f.face}` : `xx-${f.face}`;
   return `
   <div class="stack">
-    <div><p class="eyebrow">ATOM FEST 2026 · Trivia</p><h1 class="title" style="font-size:clamp(40px,11vw,60px)">Atom goes to <em>Rio</em></h1></div>
+    <div><p class="eyebrow">Team building de ventas · Rumbo a Río 🌴</p><h1 class="title" style="font-size:clamp(40px,11vw,60px)">Trivia Atom <em>Sales</em></h1></div>
     <div class="card stack">
       <div class="row" style="flex-wrap:nowrap;gap:16px">
         <div id="preview">${avatarSVG(preview, 84)}</div>

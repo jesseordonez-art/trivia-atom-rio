@@ -39,7 +39,7 @@ function renderLogin(msg = '') {
   <div class="col" style="margin:8vh auto 0">
     <div class="card stack center">
       <p class="eyebrow">Panel de administrador</p>
-      <h1 class="h2">Trivia · Atom goes to <span class="grad">Rio</span></h1>
+      <h1 class="h2">Trivia Atom <span class="grad">Sales</span></h1>
       <p class="sub">Solo pueden entrar las cuentas de administrador de ATOM.</p>
       <button class="btn big block" id="login">Continuar con Google</button>
       <p class="error">${esc(msg)}</p>
